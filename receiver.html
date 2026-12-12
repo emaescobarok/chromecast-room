@@ -188,8 +188,8 @@
    generadas propias como relleno.
    ====================================================== */
 const PHOTOS = [
-  // "https://tu-dominio.com/foto1.jpg",
-  // "https://tu-dominio.com/foto2.jpg",
+  "img/claw-orb.png",
+  "img/lounge-alien.png",
 ];
 
 /* Coordenadas para el clima (Buenos Aires). Cambialas si hace falta. */
@@ -304,7 +304,8 @@ function drawScene(t){
   gridOffset += 0.0028;
   requestAnimationFrame(drawScene);
 }
-requestAnimationFrame(drawScene);
+// Apagado: el fondo ahora son las imágenes generadas (ver más abajo).
+// requestAnimationFrame(drawScene);
 
 /* ================= FOTOS: slideshow propio o escenas generadas ================= */
 const photoLayer = document.getElementById('photoLayer');
@@ -414,15 +415,13 @@ function nextPhoto(){
   activeSlot = nextSlot;
 }
 
-/* alterna entre modo "fondo synthwave" y modo "fotos" cada 45s */
-let photoMode = false;
-function toggleMode(){
-  photoMode = !photoMode;
-  if(photoMode){ nextPhoto(); photoLayer.classList.add('show'); }
-  else{ photoLayer.classList.remove('show'); }
-}
-setInterval(toggleMode, 45000);
-setInterval(()=>{ if(photoMode) nextPhoto(); }, 12000);
+/* Las imágenes generadas quedan de fondo todo el tiempo, rotando cada 20s.
+   (El canvas synthwave queda apagado: mezclar vector con imagen pintada
+   se veía inconsistente.) */
+document.getElementById('bg').style.display = 'none';
+nextPhoto();
+photoLayer.classList.add('show');
+setInterval(nextPhoto, 20000);
 
 /* ================= GOOGLE CAST: NOW PLAYING ================= */
 try{
