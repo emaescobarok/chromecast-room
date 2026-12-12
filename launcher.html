@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<title>Lanzar pantalla del cuarto</title>
+<style>
+  body{
+    margin:0; height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:20px;
+    background:#0b0d10; color:#fff; font-family:'Trebuchet MS', sans-serif;
+    text-align:center; padding:0 24px;
+  }
+  h1{font-size:22px; color:#ff8a3d;}
+  p{color:#9aa3ad; max-width:420px; font-size:14px; line-height:1.5;}
+  button{
+    padding:16px 32px; font-size:18px; font-weight:bold;
+    background:#1f6f3e; color:#fff; border:none; border-radius:10px;
+    cursor:pointer; box-shadow:0 0 20px rgba(77,220,138,0.4);
+  }
+  button:disabled{opacity:.5; cursor:not-allowed;}
+  #status{font-size:13px; color:#3fb8ff; min-height:20px;}
+</style>
+</head>
+<body>
+  <h1>PANTALLA DEL CUARTO</h1>
+  <p>Apretá el botón y elegí tu Chromecast. Una vez conectado, la pantalla
+     custom queda corriendo sola en el aparato — podés cerrar esto.</p>
+  <button id="castBtn" disabled>Cargando Cast…</button>
+  <div id="status"></div>
+
+<script>
+/* ======================================================
+   EDITÁ ESTO: pegá acá el Application ID que te da la
+   Google Cast SDK Developer Console al registrar tu
+   Custom Receiver (algo tipo "ABCD1234").
+   ====================================================== */
+const APP_ID = 'PONÉ_TU_APPLICATION_ID_ACÁ';
+
+window['__onGCastApiAvailable'] = function(isAvailable){
+  if(!isAvailable){
+    document.getElementById('status').textContent = 'El SDK de Cast no cargó.';
+    return;
+  }
+  const context = cast.framework.CastContext.getInstance();
+  context.setOptions({
+    receiverApplicationId: APP_ID,
+    autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+  });
+  const btn = document.getElementById('castBtn');
+  btn.disabled = false;
+  btn.textContent = '📡 Lanzar en el Chromecast';
+  btn.onclick = () => {
+    context.requestSession().then(
+      () => { document.getElementById('status').textContent = '¡Conectado! Ya está corriendo en la tele.'; },
+      (err) => { document.getElementById('status').textContent = 'No se pudo conectar: ' + err; }
+    );
+  };
+};
+</script>
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+</body>
+</html>
