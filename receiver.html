@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <title>ROOM // CAST RECEIVER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Pacifico&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --orange:#ff8a3d;
@@ -19,9 +22,22 @@
   html,body{
     width:100%; height:100%; overflow:hidden;
     background:var(--ink);
-    font-family:'Courier New', 'Trebuchet MS', monospace;
+    font-family:'Orbitron', 'Trebuchet MS', sans-serif;
     color:#fff;
   }
+  /* grano de película / textura aerógrafo */
+  #grain{
+    position:fixed; inset:-50%; width:200%; height:200%; z-index:6; pointer-events:none;
+    opacity:.07; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift 1s steps(4) infinite;
+  }
+  @keyframes grainShift{
+    0%{transform:translate(0,0);} 25%{transform:translate(-2%,1%);}
+    50%{transform:translate(1%,-2%);} 75%{transform:translate(-1%,-1%);} 100%{transform:translate(0,0);}
+  }
+  /* bloom suave para que el fondo se sienta más pintado que vectorial */
+  #bg{ filter:blur(0.4px) saturate(1.12); }
   #bg{
     position:fixed; inset:0; width:100%; height:100%; z-index:1;
   }
@@ -36,6 +52,7 @@
     filter:saturate(1.1) contrast(1.05);
   }
   .photo-img.active{opacity:1; transform:scale(1.08);}
+  .photo-img svg{width:100%; height:100%; display:block;}
   .photo-img.frame::after{
     content:""; position:absolute; inset:0;
     box-shadow: inset 0 0 0 10px rgba(255,138,61,0.35), inset 0 0 0 18px rgba(0,0,0,0.5);
@@ -63,6 +80,7 @@
   }
   #tag{
     position:absolute; top:4vh; left:6vw;
+    font-family:'Orbitron', sans-serif;
     font-size:14px; letter-spacing:6px; color:var(--green-neon);
     text-shadow:0 0 8px var(--green-neon);
     opacity:.8;
@@ -71,12 +89,14 @@
     display:flex; align-items:baseline; gap:24px;
   }
   #clock{
-    font-size:min(14vw, 150px); font-weight:bold; line-height:1;
+    font-family:'Orbitron', sans-serif;
+    font-size:min(14vw, 150px); font-weight:900; line-height:1;
     color:var(--orange);
-    text-shadow:0 0 20px var(--orange-glow), 0 0 50px rgba(255,94,26,0.5);
+    text-shadow:0 0 20px var(--orange-glow), 0 0 50px rgba(255,94,26,0.5), 0 0 90px rgba(255,94,26,0.25);
     letter-spacing:4px;
   }
   #date{
+    font-family:'Orbitron', sans-serif; font-weight:500;
     font-size:1.6vw; color:var(--blue);
     text-shadow:0 0 10px var(--blue);
     text-transform:uppercase; letter-spacing:3px;
@@ -84,6 +104,7 @@
   #weather{
     margin-top:10px;
     display:flex; align-items:center; gap:14px;
+    font-family:'Orbitron', sans-serif;
     font-size:1.5vw; color:var(--gray);
     letter-spacing:2px;
   }
@@ -105,8 +126,8 @@
     box-shadow:0 0 0 4px var(--green), 0 0 60px rgba(77,220,138,0.35);
   }
   #npInfo{max-width:36vw;}
-  #npTitle{font-size:2.4vw; color:var(--orange); text-shadow:0 0 14px var(--orange-glow);}
-  #npArtist{font-size:1.5vw; color:var(--blue); margin-top:10px; letter-spacing:2px;}
+  #npTitle{font-family:'Pacifico', cursive; font-size:2.4vw; color:var(--orange); text-shadow:0 0 14px var(--orange-glow);}
+  #npArtist{font-family:'Orbitron', sans-serif; font-size:1.5vw; color:var(--blue); margin-top:10px; letter-spacing:2px;}
   #eq{
     margin-top:30px; display:flex; align-items:flex-end; gap:6px; height:60px;
   }
@@ -138,6 +159,7 @@
   </div>
   <div id="scan"></div>
   <div id="vignette"></div>
+  <div id="grain"></div>
 
   <div id="overlay">
     <div id="tag">ROOM // ON AIR</div>
@@ -294,71 +316,79 @@ let activeSlot = 0;
 const SVG_NS = `xmlns="http://www.w3.org/2000/svg"`;
 
 const SCENE_CLAW = `
-<svg ${SVG_NS} viewBox="0 0 700 1000">
+<svg ${SVG_NS} viewBox="0 0 700 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <radialGradient id="sky1" cx="50%" cy="30%" r="80%">
-      <stop offset="0%" stop-color="#1b2a44"/><stop offset="100%" stop-color="#05070a"/>
+      <stop offset="0%" stop-color="#2a3f63"/><stop offset="55%" stop-color="#17233c"/><stop offset="100%" stop-color="#05070a"/>
     </radialGradient>
-    <radialGradient id="orb1" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ffe3b0"/><stop offset="45%" stop-color="#ff8a3d"/><stop offset="100%" stop-color="#8a2f06"/>
+    <radialGradient id="orb1" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#fff3dd"/><stop offset="30%" stop-color="#ffd27a"/>
+      <stop offset="60%" stop-color="#ff8a3d"/><stop offset="100%" stop-color="#8a2f06"/>
     </radialGradient>
     <linearGradient id="chrome1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#eef3f6"/><stop offset="35%" stop-color="#6b7b8a"/>
-      <stop offset="60%" stop-color="#1b6f4a"/><stop offset="100%" stop-color="#eef3f6"/>
+      <stop offset="0%" stop-color="#f4f8fa"/><stop offset="30%" stop-color="#8fa0ad"/>
+      <stop offset="55%" stop-color="#4ddc8a"/><stop offset="75%" stop-color="#1b6f4a"/><stop offset="100%" stop-color="#f4f8fa"/>
     </linearGradient>
+    <filter id="soft1"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="glowOrb"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="700" height="1000" fill="url(#sky1)"/>
-  ${Array.from({length:40},(_,i)=>`<circle cx="${(i*73)%700}" cy="${(i*149)%520}" r="${(i%3)+0.6}" fill="#fff" opacity="${0.3+(i%5)*0.12}"/>`).join('')}
-  <g transform="translate(90,40) rotate(18)">
+  ${Array.from({length:50},(_,i)=>`<circle cx="${(i*73)%700}" cy="${(i*149)%520}" r="${(i%3)+0.6}" fill="#fff" opacity="${0.25+(i%5)*0.12}"/>`).join('')}
+  <g transform="translate(90,40) rotate(18)" filter="url(#soft1)">
     <rect x="60" y="0" width="30" height="130" fill="url(#chrome1)" rx="10"/>
     <path d="M30 120 C -10 180, -10 260, 60 300 C 100 320 150 300 150 250 C 150 200 110 180 110 180" fill="none" stroke="url(#chrome1)" stroke-width="22" stroke-linecap="round"/>
     <path d="M150 120 C 190 180, 190 260, 120 300 C 80 320 30 300 30 250" fill="none" stroke="url(#chrome1)" stroke-width="22" stroke-linecap="round" opacity="0"/>
   </g>
-  <circle cx="330" cy="430" r="150" fill="url(#orb1)"/>
-  <circle cx="330" cy="430" r="150" fill="none" stroke="#ffbf80" stroke-width="2" opacity="0.6"/>
+  <circle cx="330" cy="430" r="150" fill="url(#orb1)" filter="url(#glowOrb)"/>
+  <circle cx="330" cy="430" r="150" fill="none" stroke="#ffe3b0" stroke-width="2" opacity="0.5"/>
 </svg>`;
 
 const SCENE_SIGN = `
-<svg ${SVG_NS} viewBox="0 0 700 1000">
+<svg ${SVG_NS} viewBox="0 0 700 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0b1420"/><stop offset="100%" stop-color="#1f3a2b"/>
+      <stop offset="0%" stop-color="#132238"/><stop offset="55%" stop-color="#17331f"/><stop offset="100%" stop-color="#0a160e"/>
     </linearGradient>
     <radialGradient id="glow2" cx="50%" cy="50%" r="60%">
-      <stop offset="0%" stop-color="#4ddc8a" stop-opacity="0.9"/><stop offset="100%" stop-color="#4ddc8a" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#4ddc8a" stop-opacity="0.85"/><stop offset="100%" stop-color="#4ddc8a" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="sunGlow2" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffe3b0"/><stop offset="55%" stop-color="#ff8a3d"/><stop offset="100%" stop-color="#ff8a3d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft2"><feGaussianBlur stdDeviation="1.4"/></filter>
   </defs>
   <rect width="700" height="1000" fill="url(#sky2)"/>
-  <circle cx="500" cy="230" r="55" fill="#ff8a3d" opacity="0.85"/>
-  <ellipse cx="500" cy="230" rx="95" ry="18" fill="none" stroke="#ffbf80" stroke-width="4" opacity="0.6"/>
-  <rect x="80" y="420" width="540" height="140" fill="url(#glow2)"/>
-  <text x="350" y="500" text-anchor="middle" font-family="Courier New, monospace" font-size="86" font-weight="bold"
-    fill="none" stroke="#4ddc8a" stroke-width="3" style="filter:drop-shadow(0 0 14px #4ddc8a)">GALAXY GRILL</text>
-  <rect x="60" y="640" width="580" height="260" fill="#05070a"/>
-  <rect x="60" y="640" width="580" height="12" fill="#3fb8ff" opacity="0.6"/>
-  ${Array.from({length:5},(_,i)=>`<circle cx="${120+i*110}" cy="700" r="14" fill="${i%2?'#ff8a3d':'#3fb8ff'}" opacity="0.8"/>`).join('')}
+  <circle cx="500" cy="230" r="80" fill="url(#sunGlow2)"/>
+  <ellipse cx="500" cy="230" rx="95" ry="18" fill="none" stroke="#ffe3b0" stroke-width="3" opacity="0.5"/>
+  <rect x="60" y="420" width="580" height="160" fill="url(#glow2)"/>
+  <text x="350" y="530" text-anchor="middle" font-family="'Monoton', cursive" font-size="92"
+    fill="#8ff4bb" style="filter:drop-shadow(0 0 10px #4ddc8a) drop-shadow(0 0 24px #4ddc8a)">GALAXY GRILL</text>
+  <rect x="60" y="640" width="580" height="260" fill="#0a0d0a" filter="url(#soft2)"/>
+  <rect x="60" y="640" width="580" height="10" fill="#3fb8ff" opacity="0.55"/>
+  ${Array.from({length:5},(_,i)=>`<circle cx="${120+i*110}" cy="700" r="13" fill="${i%2?'#ff8a3d':'#3fb8ff'}" opacity="0.75"/>`).join('')}
 </svg>`;
 
 const SCENE_LOUNGE = `
-<svg ${SVG_NS} viewBox="0 0 700 1000">
+<svg ${SVG_NS} viewBox="0 0 700 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#241233"/><stop offset="60%" stop-color="#3a1d3f"/><stop offset="100%" stop-color="#05070a"/>
+      <stop offset="0%" stop-color="#2d1840"/><stop offset="55%" stop-color="#3a1d3f"/><stop offset="100%" stop-color="#05070a"/>
     </linearGradient>
     <linearGradient id="skin3" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffb066"/><stop offset="100%" stop-color="#d9742f"/>
+      <stop offset="0%" stop-color="#ffcf96"/><stop offset="55%" stop-color="#ffb066"/><stop offset="100%" stop-color="#c05f1f"/>
     </linearGradient>
+    <filter id="soft3"><feGaussianBlur stdDeviation="2.5"/></filter>
   </defs>
   <rect width="700" height="1000" fill="url(#sky3)"/>
   <rect x="0" y="760" width="700" height="240" fill="#0d0d10"/>
-  <rect x="40" y="620" width="260" height="160" rx="18" fill="#1f6f3e"/>
-  <ellipse cx="420" cy="700" rx="160" ry="200" fill="url(#skin3)"/>
+  <rect x="40" y="620" width="260" height="160" rx="18" fill="#1f6f3e" filter="url(#soft3)"/>
+  <ellipse cx="420" cy="700" rx="160" ry="200" fill="url(#skin3)" filter="url(#soft3)"/>
   <circle cx="380" cy="640" r="22" fill="#111" opacity="0.85"/>
   <circle cx="460" cy="640" r="22" fill="#111" opacity="0.85"/>
   <rect x="330" y="610" width="170" height="26" rx="13" fill="#111" opacity="0.9"/>
-  <rect x="520" y="420" width="18" height="260" fill="#3fb8ff" opacity="0.7"/>
-  <text x="560" y="400" font-family="Courier New, monospace" font-size="40" fill="#ff8a3d"
-    style="filter:drop-shadow(0 0 10px #ff5e1a)">★</text>
+  <rect x="520" y="420" width="18" height="260" fill="#3fb8ff" opacity="0.6" filter="url(#soft3)"/>
+  <text x="430" y="300" text-anchor="middle" font-family="'Pacifico', cursive" font-size="52" fill="#ff8a3d"
+    style="filter:drop-shadow(0 0 12px #ff5e1a)">Night Shift</text>
 </svg>`;
 
 const GENERATED_SCENES = [SCENE_CLAW, SCENE_SIGN, SCENE_LOUNGE];
@@ -369,9 +399,15 @@ function nextPhoto(){
   const idx = Math.floor(Math.random()*list.length);
   const nextSlot = 1 - activeSlot;
   const el = slots[nextSlot];
-  const src = usingOwn ? list[idx] : `data:image/svg+xml;utf8,${encodeURIComponent(list[idx])}`;
-  el.style.background = '';
-  el.style.backgroundImage = `url("${src}")`;
+  if(usingOwn){
+    el.innerHTML = '';
+    el.style.backgroundImage = `url("${list[idx]}")`;
+  } else {
+    // SVG inline en el DOM (no como imagen de fondo) para que
+    // las tipografías de Google Fonts se rendericen de verdad.
+    el.style.backgroundImage = '';
+    el.innerHTML = list[idx];
+  }
   el.classList.remove('active'); void el.offsetWidth;
   el.classList.add('active');
   slots[activeSlot].classList.remove('active');
